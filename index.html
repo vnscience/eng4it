@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn to read and pronounce English for IT: symbols, code, Git, APIs, SQL, DevOps and workplace phrases.">
+    <title>IT English Trainer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/style.css">
+</head>
+
+<body>
+
+    <!-- ============================ NAVBAR ============================ -->
+    <nav class="app-nav fixed-top">
+        <div class="container h-100 d-flex align-items-center gap-3">
+
+            <a class="brand" href="#" onclick="navTo('dashboard'); return false;">
+                <span class="brand-mark"><i class="fa-solid fa-terminal"></i></span>
+                <span>IT English</span>
+            </a>
+
+            <div class="d-none d-lg-flex align-items-center gap-1 ms-2" id="nav-links">
+                <a class="nav-pill" data-nav="dashboard" onclick="navTo('dashboard')"><i class="fa-solid fa-house"></i> Home</a>
+                <a class="nav-pill" data-nav="lesson" onclick="navTo('lesson')"><i class="fa-solid fa-book-open"></i> Lesson</a>
+                <a class="nav-pill" data-nav="practice" onclick="navTo('practice')"><i class="fa-solid fa-layer-group"></i> Practice</a>
+                <a class="nav-pill" data-nav="quiz" onclick="navTo('quiz')"><i class="fa-solid fa-graduation-cap"></i> Quiz</a>
+                <a class="nav-pill" data-nav="reference" onclick="navTo('reference')"><i class="fa-solid fa-table-list"></i> Reference</a>
+            </div>
+
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button class="search-trigger d-none d-md-flex" onclick="openPalette()">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span class="flex-grow-1 text-start">Search 377 terms…</span>
+                    <kbd id="kbd-hint">⌘K</kbd>
+                </button>
+                <button class="icon-btn d-md-none" onclick="openPalette()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <span class="streak d-none d-sm-inline-flex" id="streak-chip" title="Daily streak">
+                    <i class="fa-solid fa-fire"></i> <span id="streak-days">0</span>
+                </span>
+                <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- ========================= DASHBOARD ========================= -->
+        <section id="dashboard-view" class="app-view active">
+
+            <div class="hero mt-4">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-7 position-relative" style="z-index:1">
+                        <span class="chip" style="background:rgba(255,255,255,.2);color:#fff;border-color:transparent">
+                            <i class="fa-solid fa-headphones"></i> Listen · Read · Repeat
+                        </span>
+                        <h1 class="fw-bolder mt-3 mb-2" style="letter-spacing:-.04em">Speak the language<br>your code is written in.</h1>
+                        <p class="mb-4 opacity-75" style="max-width:46ch">
+                            From <code style="color:#fff">&amp;&amp;</code> to "sprint retro" — learn to say every symbol, command
+                            and workplace phrase in English, out loud and with confidence.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-light btn-lg fw-bold px-4" id="btn-continue" onclick="continueLearning()">
+                                <i class="fa-solid fa-play me-2"></i> <span id="continue-label">Start learning</span>
+                            </button>
+                            <button class="btn btn-lg px-4 text-white" style="border:1px solid rgba(255,255,255,.45)" onclick="navTo('practice')">
+                                <i class="fa-solid fa-layer-group me-2"></i> Flashcards
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 d-none d-lg-block position-relative" style="z-index:1">
+                        <div class="hero-code">
+                            <div><span style="opacity:.6">01</span> &nbsp;const <b>fluent</b> = true;</div>
+                            <div><span style="opacity:.6">02</span> &nbsp;<i>// "const fluent equals true,</i></div>
+                            <div><span style="opacity:.6">03</span> &nbsp;<i>&nbsp;&nbsp;&nbsp;semicolon"</i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-6 col-lg-3">
+                    <div class="stat">
+                        <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+                        <div>
+                            <div class="stat-value" id="stat-lessons">0</div>
+                            <div class="stat-label">Lessons</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="stat">
+                        <div class="stat-icon" style="background:var(--ok-soft);color:var(--ok)"><i class="fa-solid fa-circle-check"></i></div>
+                        <div>
+                            <div class="stat-value"><span id="stat-learned">0</span><span class="text-dim fs-6 fw-normal">/<span id="stat-total">0</span></span></div>
+                            <div class="stat-label">Learned</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="stat">
+                        <div class="stat-icon" style="background:var(--warn-soft);color:var(--warn)"><i class="fa-solid fa-chart-simple"></i></div>
+                        <div>
+                            <div class="stat-value"><span id="stat-progress">0</span>%</div>
+                            <div class="stat-label">Progress</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="stat">
+                        <div class="stat-icon" style="background:var(--bad-soft);color:var(--bad)"><i class="fa-solid fa-trophy"></i></div>
+                        <div>
+                            <div class="stat-value" id="stat-quiz">—</div>
+                            <div class="stat-label">Best quiz</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="review-banner" class="card-surface p-3 p-md-4 mt-4 d-none">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <div class="stat-icon" style="background:var(--warn-soft);color:var(--warn)"><i class="fa-solid fa-rotate-right"></i></div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold">Review what you missed</div>
+                        <div class="small text-dim"><span id="review-count">0</span> terms you got wrong in a quiz are waiting.</div>
+                    </div>
+                    <button class="btn btn-brand" onclick="startReviewSession()">Review now</button>
+                </div>
+            </div>
+
+            <div class="section-head">
+                <h5>All lessons</h5>
+                <span class="count" id="lesson-count"></span>
+                <div class="ms-auto d-none d-md-block">
+                    <div class="seg" id="level-filter">
+                        <button class="active" onclick="setLevelFilter('all', this)">All</button>
+                        <button onclick="setLevelFilter('Beginner', this)">Beginner</button>
+                        <button onclick="setLevelFilter('Intermediate', this)">Intermediate</button>
+                        <button onclick="setLevelFilter('Advanced', this)">Advanced</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3" id="lessons-grid"></div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-5 pt-3 border-top" style="border-color:var(--line)!important">
+                <div class="small text-dim">
+                    Progress is saved in this browser only. <span id="last-visit"></span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-ghost btn-sm" onclick="exportProgress()"><i class="fa-solid fa-download me-1"></i> Export</button>
+                    <button class="btn btn-ghost btn-sm text-danger" onclick="resetProgress()"><i class="fa-solid fa-trash-can me-1"></i> Reset progress</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================== LESSON =========================== -->
+        <section id="lesson-view" class="app-view">
+            <div class="card-surface p-3 p-md-4 mt-4">
+                <div class="d-flex align-items-start gap-3 flex-wrap">
+                    <div class="lesson-icon" id="lesson-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <div class="flex-grow-1" style="min-width:200px">
+                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                            <span class="chip chip-accent" id="lesson-level">Beginner</span>
+                            <span class="small text-dim" id="lesson-meta"></span>
+                        </div>
+                        <h4 class="fw-bold mb-1" id="lesson-title">Lesson</h4>
+                        <p class="mb-0 small text-body-2" id="lesson-desc"></p>
+                    </div>
+                    <div class="text-lg-end" style="min-width:170px">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-dim">Learned</span>
+                            <span class="fw-bold" id="lesson-progress-text">0 / 0</span>
+                        </div>
+                        <div class="bar ok"><span id="lesson-progress-bar" style="width:0%"></span></div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-soft btn-sm flex-grow-1" onclick="prevLesson()" id="btn-prev-lesson"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button class="btn btn-soft btn-sm flex-grow-1" onclick="nextLesson()" id="btn-next-lesson"><i class="fa-solid fa-chevron-right"></i></button>
+                            <button class="btn btn-brand btn-sm flex-grow-1" onclick="startQuizFor('lesson')">Quiz</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap mt-4">
+                <div class="seg" id="lesson-tabs">
+                    <button class="active" onclick="setLessonTab('cards', this)"><i class="fa-solid fa-grip me-1"></i> Cards</button>
+                    <button onclick="setLessonTab('sheet', this)"><i class="fa-solid fa-table-list me-1"></i> Cheat sheet</button>
+                    <button onclick="setLessonTab('code', this)"><i class="fa-solid fa-code me-1"></i> Read code</button>
+                </div>
+                <div class="ms-auto d-flex gap-2">
+                    <button class="btn btn-ghost btn-sm" onclick="toggleVietnamese()" id="btn-vi">
+                        <i class="fa-solid fa-language me-1"></i> <span id="vi-label">Tiếng Việt: off</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- tab: cards -->
+            <div id="tab-cards">
+                <div class="row g-2 mt-2">
+                    <div class="col-md-6">
+                        <label class="field">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="lesson-search" placeholder="Search this lesson…" oninput="renderItems()">
+                        </label>
+                    </div>
+                    <div class="col-md-6 d-flex gap-2">
+                        <div class="seg flex-grow-1 justify-content-center" id="learned-filter">
+                            <button class="active flex-grow-1" onclick="setLearnedFilter('all', this)">All</button>
+                            <button class="flex-grow-1" onclick="setLearnedFilter('new', this)">New</button>
+                            <button class="flex-grow-1" onclick="setLearnedFilter('learned', this)">Learned</button>
+                            <button class="flex-grow-1" onclick="setLearnedFilter('starred', this)"><i class="fa-solid fa-star"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="filter-row mt-3" id="category-filters"></div>
+                <div id="items-container" class="mt-2"></div>
+            </div>
+
+            <!-- tab: cheat sheet -->
+            <div id="tab-sheet" class="d-none">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 mb-2">
+                    <p class="small text-dim mb-0">Everything in this lesson, in one printable table.</p>
+                    <button class="btn btn-ghost btn-sm no-print" onclick="window.print()"><i class="fa-solid fa-print me-1"></i> Print</button>
+                </div>
+                <div class="card-surface" style="overflow:hidden">
+                    <div class="table-responsive">
+                        <table class="sheet">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>English name</th>
+                                    <th>Read as</th>
+                                    <th class="d-none d-md-table-cell">Example</th>
+                                    <th style="width:60px"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="sheet-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- tab: code reading -->
+            <div id="tab-code" class="d-none">
+                <p class="small text-dim mt-3">Read each line out loud, then press <b>Listen</b> and compare.</p>
+                <div id="code-container" class="row g-3"></div>
+            </div>
+        </section>
+
+        <!-- ========================= PRACTICE ========================== -->
+        <section id="practice-view" class="app-view">
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-4 mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1">Flashcards</h4>
+                    <p class="small text-dim mb-0" id="practice-scope-label">Deck: current lesson</p>
+                </div>
+                <div class="ms-auto d-flex flex-wrap gap-2">
+                    <div class="seg" id="practice-scope">
+                        <button class="active" onclick="setPracticeScope('lesson', this)">This lesson</button>
+                        <button onclick="setPracticeScope('all', this)">Everything</button>
+                        <button onclick="setPracticeScope('review', this)">Needs review</button>
+                    </div>
+                    <div class="seg" id="practice-mode">
+                        <button class="active" onclick="setPracticeMode('normal', this)" title="Show the symbol, recall the name">Symbol → Name</button>
+                        <button onclick="setPracticeMode('reverse', this)" title="Show the name, recall the symbol">Name → Symbol</button>
+                        <button onclick="setPracticeMode('listen', this)" title="Hear it, name it"><i class="fa-solid fa-headphones"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flash-wrap">
+                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                    <span class="text-dim">Card <b id="practice-index">1</b> of <span id="practice-total">0</span></span>
+                    <span class="text-dim"><i class="fa-solid fa-check text-success"></i> <b id="practice-known">0</b> · <i class="fa-solid fa-rotate-right" style="color:var(--warn)"></i> <b id="practice-again">0</b></span>
+                </div>
+
+                <div class="flash" id="flash" onclick="flipCard()">
+                    <div class="flash-face flash-front">
+                        <span class="eyebrow" id="practice-prompt">What is this called?</span>
+                        <div class="flash-symbol" id="practice-front">&amp;&amp;</div>
+                        <span class="small text-dim mt-2"><i class="fa-regular fa-hand-pointer me-1"></i> Click or press <kbd>Space</kbd> to flip</span>
+                    </div>
+                    <div class="flash-face flash-back">
+                        <span class="eyebrow" id="practice-back-eyebrow">Answer</span>
+                        <div class="flash-symbol" id="practice-back" style="font-size:1.9rem">Logical AND</div>
+                        <div class="text-body-2" id="practice-back-reading"></div>
+                        <div class="small text-dim" id="practice-back-meaning"></div>
+                        <div class="small text-brand fw-semibold" id="practice-back-vi"></div>
+                        <div class="info-box mt-2 w-100">
+                            <div class="eyebrow mb-1">Example</div>
+                            <div class="font-monospace" id="practice-back-example"></div>
+                            <div class="small text-dim mt-1" id="practice-back-example-reading"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-2 mt-4 flex-wrap">
+                    <button class="btn btn-ghost" onclick="event.stopPropagation(); speakPractice()"><i class="fa-solid fa-volume-high me-2"></i>Listen <kbd class="ms-1">L</kbd></button>
+                    <button class="btn btn-ghost" style="color:var(--warn);border-color:var(--warn)" onclick="gradeCard(false)"><i class="fa-solid fa-rotate-right me-2"></i>Again <kbd class="ms-1">1</kbd></button>
+                    <button class="btn btn-brand" onclick="gradeCard(true)"><i class="fa-solid fa-check me-2"></i>Got it <kbd class="ms-1">2</kbd></button>
+                </div>
+                <p class="text-center small text-dim mt-3 d-none d-lg-block">
+                    <kbd>Space</kbd> flip · <kbd>1</kbd> again · <kbd>2</kbd> got it · <kbd>L</kbd> listen
+                </p>
+            </div>
+        </section>
+
+        <!-- =========================== QUIZ ============================ -->
+        <section id="quiz-view" class="app-view">
+
+            <div id="quiz-intro" class="mt-4">
+                <div class="card-surface p-4 p-md-5 mx-auto" style="max-width:640px">
+                    <div class="text-center mb-4">
+                        <div class="stat-icon mx-auto mb-3" style="width:56px;height:56px;font-size:1.4rem"><i class="fa-solid fa-graduation-cap"></i></div>
+                        <h4 class="fw-bold mb-1">Test yourself</h4>
+                        <p class="small text-dim mb-0">Four question types, instant feedback, and a review list of everything you miss.</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="eyebrow mb-2">Question pool</div>
+                        <div class="seg w-100" id="quiz-scope">
+                            <button class="active flex-grow-1" onclick="setQuizScope('lesson', this)">This lesson</button>
+                            <button class="flex-grow-1" onclick="setQuizScope('all', this)">All lessons</button>
+                            <button class="flex-grow-1" onclick="setQuizScope('review', this)">Needs review</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="eyebrow mb-2">Length</div>
+                        <div class="seg w-100" id="quiz-length">
+                            <button class="flex-grow-1" onclick="setQuizLength(5, this)">5</button>
+                            <button class="active flex-grow-1" onclick="setQuizLength(10, this)">10</button>
+                            <button class="flex-grow-1" onclick="setQuizLength(20, this)">20</button>
+                        </div>
+                    </div>
+
+                    <div class="info-box mb-4">
+                        <div class="small text-dim" id="quiz-pool-info"></div>
+                    </div>
+
+                    <button class="btn btn-brand btn-lg w-100" onclick="startQuiz()">Start quiz</button>
+                </div>
+            </div>
+
+            <div id="quiz-active" class="d-none mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-dim">Question <span id="quiz-q-num">1</span> / <span id="quiz-q-total">10</span></span>
+                    <div class="d-flex gap-2 align-items-center">
+                        <span class="chip chip-ok" id="quiz-streak-chip"><i class="fa-solid fa-bolt"></i> <span id="quiz-streak">0</span></span>
+                        <span class="chip">Score <span id="quiz-score" class="ms-1">0</span></span>
+                    </div>
+                </div>
+                <div class="bar mb-4"><span id="quiz-bar" style="width:0%"></span></div>
+
+                <div class="card-surface p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <span class="eyebrow" id="quiz-prompt">How do you read this?</span>
+                        <div class="flash-symbol mt-3" id="quiz-display">::</div>
+                        <div class="small text-dim mt-2" id="quiz-hint"></div>
+                    </div>
+                    <div class="row g-2" id="quiz-options"></div>
+                    <div id="quiz-feedback" class="mt-4 d-none">
+                        <div class="info-box mb-3">
+                            <div class="fw-bold mb-1" id="quiz-feedback-title"></div>
+                            <div class="small text-body-2" id="quiz-feedback-body"></div>
+                        </div>
+                        <button class="btn btn-brand w-100" onclick="nextQuestion()" id="btn-next-q">
+                            Next question <kbd class="ms-2">⏎</kbd>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quiz-result" class="d-none mt-4">
+                <div class="card-surface p-4 p-md-5 mx-auto text-center" style="max-width:680px">
+                    <div class="score-ring mb-4" id="score-ring">
+                        <div>
+                            <div class="fw-bolder" style="font-size:2.4rem;line-height:1" id="result-percent">0%</div>
+                            <div class="small text-dim" id="result-fraction">0 / 0</div>
+                        </div>
+                    </div>
+                    <h4 class="fw-bold mb-2" id="result-title">Nice work!</h4>
+                    <p class="text-body-2 mb-4" id="result-message"></p>
+
+                    <div id="result-missed" class="text-start d-none">
+                        <div class="eyebrow mb-2">Add these to your review list</div>
+                        <div class="card-surface mb-4" style="overflow:hidden">
+                            <table class="sheet"><tbody id="result-missed-body"></tbody></table>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-center flex-wrap">
+                        <button class="btn btn-ghost" onclick="navTo('lesson')">Back to lesson</button>
+                        <button class="btn btn-ghost" onclick="startReviewSession()" id="btn-review-missed">Practise the misses</button>
+                        <button class="btn btn-brand" onclick="startQuiz()">Try again</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= REFERENCE ========================= -->
+        <section id="reference-view" class="app-view">
+            <div class="d-flex flex-wrap align-items-end gap-3 mt-4 mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1">Full reference</h4>
+                    <p class="small text-dim mb-0">Every term in the course, searchable in one place.</p>
+                </div>
+                <div class="ms-auto no-print">
+                    <button class="btn btn-ghost btn-sm" onclick="window.print()"><i class="fa-solid fa-print me-1"></i> Print</button>
+                </div>
+            </div>
+
+            <div class="row g-2 no-print">
+                <div class="col-md-7">
+                    <label class="field">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="reference-search" placeholder="Search all 377 terms…" oninput="renderReference()">
+                    </label>
+                </div>
+                <div class="col-md-5">
+                    <label class="field">
+                        <i class="fa-solid fa-filter"></i>
+                        <select id="reference-lesson" class="form-select border-0 bg-transparent p-0" style="box-shadow:none;color:var(--ink)" onchange="renderReference()"></select>
+                    </label>
+                </div>
+            </div>
+
+            <p class="small text-dim mt-3 mb-2" id="reference-count"></p>
+            <div class="card-surface" style="overflow:hidden">
+                <div class="table-responsive">
+                    <table class="sheet">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>English name</th>
+                                <th class="d-none d-md-table-cell">Read as</th>
+                                <th class="d-none d-lg-table-cell">Lesson</th>
+                                <th style="width:60px"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="reference-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ======================== DETAIL MODAL ========================= -->
+    <div class="modal fade" id="itemModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <div class="d-flex gap-2">
+                        <button class="icon-btn" onclick="stepDetail(-1)" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button class="icon-btn" onclick="stepDetail(1)" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div class="ms-auto d-flex gap-2">
+                        <button class="icon-btn" id="btn-star" onclick="toggleStar()" aria-label="Star"><i class="fa-regular fa-star"></i></button>
+                        <button type="button" class="icon-btn" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <div class="modal-body text-center px-4 pb-4">
+                    <div class="detail-symbol" id="detail-symbol">_</div>
+                    <h4 class="fw-bold mt-3 mb-1" id="detail-name">Underscore</h4>
+                    <div class="small text-dim mb-1" id="detail-ipa"></div>
+                    <div class="small text-dim mb-3" id="detail-alt"></div>
+
+                    <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
+                        <button class="btn btn-brand" onclick="speakDetail('name')"><i class="fa-solid fa-volume-high me-2"></i>Say the name</button>
+                        <button class="btn btn-ghost" onclick="speakDetail('example')"><i class="fa-solid fa-comment-dots me-2"></i>Read the example</button>
+                    </div>
+
+                    <div class="info-box mb-3" id="detail-meaning-box">
+                        <div class="eyebrow mb-1">Meaning</div>
+                        <div class="text-body-2" id="detail-meaning"></div>
+                        <div class="small text-brand fw-semibold mt-1" id="detail-vi"></div>
+                    </div>
+
+                    <div class="info-box mb-3">
+                        <div class="eyebrow mb-1">Read it as</div>
+                        <div class="fw-semibold" id="detail-reading"></div>
+                    </div>
+
+                    <div class="info-box mb-4">
+                        <div class="eyebrow mb-1">In context</div>
+                        <div class="font-monospace mb-2" id="detail-example"></div>
+                        <div class="d-flex align-items-start gap-2 text-brand small">
+                            <i class="fa-solid fa-quote-left mt-1"></i>
+                            <span id="detail-example-reading"></span>
+                        </div>
+                    </div>
+
+                    <button id="btn-learned" class="btn btn-ghost w-100" onclick="toggleLearned()">
+                        <i class="fa-solid fa-check me-2"></i> Mark as learned
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================== COMMAND PALETTE ======================== -->
+    <div class="modal fade" id="paletteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="p-3 border-bottom" style="border-color:var(--line)!important">
+                    <label class="field" style="border:0;padding:0">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="palette-input" placeholder="Search every symbol, command and phrase…" autocomplete="off">
+                        <kbd>esc</kbd>
+                    </label>
+                </div>
+                <div class="p-2" id="palette-results" style="max-height:52vh;overflow-y:auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================== TAB BAR ============================ -->
+    <nav class="tabbar" id="tabbar">
+        <button data-nav="dashboard" onclick="navTo('dashboard')"><i class="fa-solid fa-house"></i>Home</button>
+        <button data-nav="lesson" onclick="navTo('lesson')"><i class="fa-solid fa-book-open"></i>Lesson</button>
+        <button data-nav="practice" onclick="navTo('practice')"><i class="fa-solid fa-layer-group"></i>Cards</button>
+        <button data-nav="quiz" onclick="navTo('quiz')"><i class="fa-solid fa-graduation-cap"></i>Quiz</button>
+        <button data-nav="reference" onclick="navTo('reference')"><i class="fa-solid fa-table-list"></i>Reference</button>
+    </nav>
+
+    <div class="toast-host" id="toast-host"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./assets/data.js"></script>
+    <script src="./assets/main.js"></script>
+</body>
+
+</html>
